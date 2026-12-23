@@ -4,7 +4,7 @@
  * 说明：
  *   1. 使用连接池而不是单连接，可以避免并发请求时连接被占用的问题；
  *   2. 连接参数全部支持环境变量覆盖，换电脑 / 换 MySQL 密码时不用改代码：
- *      DB_HOST=127.0.0.1  DB_PORT=3306  DB_USER=root  DB_PASSWORD=123456  DB_NAME=xuxin
+ *      DB_HOST=127.0.0.1  DB_PORT=3306  DB_USER=root  DB_PASSWORD=123456  DB_NAME=bill_book
  */
 const mysql = require('mysql2');
 
@@ -14,7 +14,7 @@ const config = {
   port: Number(process.env.DB_PORT) || 3306,      // 端口
   user: process.env.DB_USER || 'root',            // 用户名
   password: process.env.DB_PASSWORD || '123456',  // 密码（按本机 MySQL 实际情况修改）
-  database: process.env.DB_NAME || 'xuxin',       // 数据库名（与 Navicat 中的库名保持一致）
+  database: process.env.DB_NAME || 'bill_book',       // 数据库名（可用 DB_NAME 环境变量覆盖）
   waitForConnections: true,                       // 连接耗尽时排队等待
   connectionLimit: 10,                            // 最大连接数
   queueLimit: 0,

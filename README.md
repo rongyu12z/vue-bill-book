@@ -1,9 +1,5 @@
 # 个人记账本系统 —— 项目说明文档
 
-**朱鹏飞负责：首页记账总览，记账录入页**
-**徐鑫负责：账单列表页，统计分析页**
-**李锦辉：登录页，注册页**
-
 基于 **Vue 3 + Vite + Node.js(Express) + MySQL** 的前后端分离全栈实训项目。
 用户可以注册登录、记录每日收入与支出、按条件筛选账单、查看月度趋势与分类占比，数据真实落库，刷新浏览器不丢失。
 
@@ -107,7 +103,7 @@ npm run db:init      # 初始化：建库建表 + 自动补齐缺失字段和索
 预期输出：
 
 ```
-▶ 1/4 检查数据库     ✓ 数据库 xuxin 已存在
+▶ 1/4 检查数据库     ✓ 数据库 bill_book 已存在
 ▶ 2/4 检查数据表     ✓ 已执行 bill.sql
 ▶ 3/4 检查字段与索引 ✓ 已补上 bill.category（字段）/ idx_user_date / idx_user_type
 ▶ 4/4 检查数据       ✓ 示例数据已写入，测试账号：admin / 123456
@@ -138,7 +134,7 @@ npm start        # 或 npm run dev（node --watch 热重启）
   个人记账本后端服务已启动
   接口地址：http://127.0.0.1:3000/api
   前端页面：http://127.0.0.1:3000/login
-  数据库：xuxin 连接正常（MySQL 8.0.46，表：bill、user）
+  数据库：bill_book 连接正常（MySQL 8.0.46，表：bill、user）
 ==============================================
 ```
 
@@ -155,7 +151,7 @@ npm run test:api     # 另开终端执行，23 项用例全部通过才返回退
 
 ## 五、数据库设计
 
-- 数据库名：**`xuxin`**（与本机 Navicat 中的库保持一致），字符集 `utf8mb4`，引擎 InnoDB
+- 数据库名：**`bill_book`**，字符集 `utf8mb4`，引擎 InnoDB；如本机已使用其他库名，可通过 `DB_NAME` 覆盖
 - 连接参数集中在 `backend/config/db.js`，全部支持环境变量覆盖：
 
 | 环境变量 | 默认值 | 说明 |
@@ -164,7 +160,7 @@ npm run test:api     # 另开终端执行，23 项用例全部通过才返回退
 | `DB_PORT` | 3306 | 端口 |
 | `DB_USER` | root | 用户名 |
 | `DB_PASSWORD` | 123456 | 密码 |
-| `DB_NAME` | xuxin | 库名 |
+| `DB_NAME` | bill_book | 库名 |
 
 示例：`DB_PASSWORD=你的密码 npm start`
 

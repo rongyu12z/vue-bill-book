@@ -1,11 +1,11 @@
 -- =====================================================================
 --  个人记账本系统 —— 数据库建表脚本（结构）
---  数据库：xuxin（与本机 Navicat 中的库名一致，可用环境变量 DB_NAME 覆盖）
+--  数据库：bill_book（可用环境变量 DB_NAME 覆盖）
 --  字符集：utf8mb4（支持中文与 emoji 备注）
 --  特点：全部使用 IF NOT EXISTS，可重复执行，不会清空已有数据
 --
 --  执行方式（二选一）：
---    1) Navicat：打开 xuxin 库 → 新建查询 → 粘贴本文件 → 运行
+--    1) Navicat：打开 bill_book 库 → 新建查询 → 粘贴本文件 → 运行
 --    2) 命令行：cd backend && node scripts/init-db.js --init
 --
 --  示例数据见同目录 seed.sql（init-db.js 会在空表时自动执行）
@@ -17,11 +17,11 @@
 -- ---------------------------------------------------------------------
 -- 1. 数据库
 -- ---------------------------------------------------------------------
-CREATE DATABASE IF NOT EXISTS `xuxin`
+CREATE DATABASE IF NOT EXISTS `bill_book`
   DEFAULT CHARACTER SET utf8mb4
   COLLATE utf8mb4_general_ci;
 
-USE `xuxin`;
+USE `bill_book`;
 
 -- ---------------------------------------------------------------------
 -- 2. 用户表
@@ -65,10 +65,10 @@ SELECT TABLE_NAME   AS 表名,
        COLUMN_DEFAULT AS 默认值,
        COLUMN_COMMENT AS 说明
   FROM information_schema.COLUMNS
- WHERE TABLE_SCHEMA = 'xuxin' AND TABLE_NAME IN ('user', 'bill')
+ WHERE TABLE_SCHEMA = 'bill_book' AND TABLE_NAME IN ('user', 'bill')
  ORDER BY TABLE_NAME, ORDINAL_POSITION;
 
 SELECT TABLE_NAME AS 表名, INDEX_NAME AS 索引名, GROUP_CONCAT(COLUMN_NAME ORDER BY SEQ_IN_INDEX) AS 字段
   FROM information_schema.STATISTICS
- WHERE TABLE_SCHEMA = 'xuxin' AND TABLE_NAME IN ('user', 'bill')
+ WHERE TABLE_SCHEMA = 'bill_book' AND TABLE_NAME IN ('user', 'bill')
  GROUP BY TABLE_NAME, INDEX_NAME;
