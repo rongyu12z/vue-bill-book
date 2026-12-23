@@ -1,0 +1,194 @@
+/* =====================================================================
+   login.css —— 登录页 / 注册页专用样式
+   ===================================================================== */
+
+body.auth-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  /* 渐变背景 + 柔光圆斑，做出轻量的品牌感 */
+  background:
+    radial-gradient(760px 420px at 12% 8%, #e6ebff 0%, rgba(230, 235, 255, 0) 62%),
+    radial-gradient(680px 400px at 92% 92%, #e4f7f0 0%, rgba(228, 247, 240, 0) 60%),
+    linear-gradient(160deg, #f7f9ff 0%, #f2f5fb 100%);
+}
+
+/* 顶部品牌条 */
+.auth-top {
+  height: 68px;
+  display: flex;
+  align-items: center;
+  padding: 0 32px;
+}
+.auth-top .brand { font-size: 1.05rem; }
+
+/* 主体：左介绍 + 右表单 */
+.auth-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px 32px 48px;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 56px;
+}
+
+/* 左侧介绍区 */
+.auth-intro .eyebrow {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid var(--border);
+  color: var(--primary);
+  font-size: 0.8rem;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 20px;
+}
+.auth-intro h1 {
+  font-size: 2.35rem;
+  line-height: 1.32;
+  letter-spacing: 0.5px;
+  margin-bottom: 16px;
+}
+.auth-intro h1 em {
+  font-style: normal;
+  color: var(--primary);
+}
+.auth-intro p.lead {
+  color: var(--text-sub);
+  font-size: 0.98rem;
+  max-width: 430px;
+  margin-bottom: 28px;
+}
+.auth-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.auth-feature .fi {
+  width: 38px; height: 38px;
+  flex: 0 0 38px;
+  border-radius: 11px;
+  background: #fff;
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.06rem;
+  box-shadow: var(--shadow-sm);
+}
+.auth-feature .ft { font-size: 0.92rem; font-weight: 500; }
+.auth-feature .fd { font-size: 0.82rem; color: var(--text-muted); }
+
+/* 右侧表单卡片 */
+.auth-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 34px 32px;
+  box-shadow: 0 20px 48px rgba(30, 45, 90, 0.1);
+  width: 100%;
+  max-width: 420px;
+  justify-self: end;
+}
+.auth-card h2 {
+  font-size: 1.35rem;
+  margin-bottom: 4px;
+}
+.auth-card .sub {
+  color: var(--text-muted);
+  font-size: 0.87rem;
+  margin-bottom: 24px;
+}
+
+/* 输入框带图标 */
+.input-icon { position: relative; }
+.input-icon .ico {
+  position: absolute;
+  left: 13px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.95rem;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.input-icon .input { padding-left: 40px; }
+.input-icon .toggle-pwd {
+  position: absolute;
+  right: 10px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.input-icon .toggle-pwd:hover { background: var(--bg); color: var(--primary); }
+
+/* 密码强度条 */
+.pwd-strength {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pwd-strength .bars { display: flex; gap: 4px; flex: 1; }
+.pwd-strength .bars i {
+  flex: 1;
+  height: 4px;
+  border-radius: 3px;
+  background: #e9edf5;
+  transition: background 0.2s;
+}
+.pwd-strength .txt { font-size: 0.76rem; color: var(--text-muted); white-space: nowrap; }
+.pwd-strength[data-level="1"] .bars i:nth-child(1) { background: #f5a524; }
+.pwd-strength[data-level="2"] .bars i:nth-child(-n+2) { background: #22c55e; }
+.pwd-strength[data-level="3"] .bars i:nth-child(-n+3) { background: #16a34a; }
+
+/* 表单底部 */
+.auth-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  margin-bottom: 20px;
+  font-size: 0.85rem;
+  color: var(--text-sub);
+}
+.auth-foot label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.auth-foot input { accent-color: var(--primary); }
+.auth-foot a { color: var(--primary); }
+.auth-foot a:hover { text-decoration: underline; }
+
+.auth-switch {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+.auth-switch a { color: var(--primary); font-weight: 500; margin-left: 4px; }
+.auth-switch a:hover { text-decoration: underline; }
+
+/* 注册页提示块（样式定义在 common.css，此处仅控制间距） */
+.auth-card .auth-tip { margin-top: 18px; }
+
+/* 响应式：平板及以下改为上下堆叠 */
+@media (max-width: 900px) {
+  .auth-main {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 12px 24px 40px;
+    align-items: start;
+  }
+  .auth-intro h1 { font-size: 1.75rem; }
+  .auth-intro p.lead { margin-bottom: 20px; }
+  .auth-intro .auth-feature:nth-of-type(n + 3) { display: none; }
+  .auth-card { max-width: 100%; justify-self: stretch; padding: 26px 22px; }
+}
+
+@media (max-width: 768px) {
+  .auth-top { padding: 0 18px; height: 60px; }
+  .auth-main { padding: 8px 16px 32px; }
+  .auth-intro h1 { font-size: 1.5rem; }
+  .auth-intro .auth-feature { display: none; }
+}

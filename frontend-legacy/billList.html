@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>账单列表 - 个人记账本</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/billList.css">
+  <script src="js/axios.min.js"></script>
+  <script src="js/common.js"></script>
+</head>
+<body data-page="billList">
+
+  <main class="main">
+    <div class="container">
+
+      <div class="page-head">
+        <div>
+          <h2>账单列表</h2>
+          <div class="desc">支持按日期区间、收支类型、关键字组合筛选，可修改或删除账单</div>
+        </div>
+        <a class="btn btn-primary" href="addBill.html">+ 记一笔</a>
+      </div>
+
+      <!-- ============ 筛选条（条件筛选交互） ============ -->
+      <div class="card filter-card">
+        <div class="filter-bar">
+          <div class="field">
+            <label for="startDate">开始日期</label>
+            <input class="input" type="date" id="startDate">
+          </div>
+          <div class="field">
+            <label for="endDate">结束日期</label>
+            <input class="input" type="date" id="endDate">
+          </div>
+          <div class="field">
+            <label for="type">收支类型</label>
+            <select class="select" id="type">
+              <option value="">全部</option>
+              <option value="1">收入</option>
+              <option value="2">支出</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="keyword">关键字</label>
+            <input class="input wide" type="text" id="keyword" placeholder="搜索备注 / 分类">
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" id="searchBtn">查询</button>
+            <button class="btn" id="resetFilterBtn">重置</button>
+          </div>
+        </div>
+
+        <!-- 快捷时间范围 -->
+        <div class="quick-filter">
+          <span class="label">快捷筛选：</span>
+          <button class="btn btn-sm" data-range="today">今天</button>
+          <button class="btn btn-sm" data-range="week">近 7 天</button>
+          <button class="btn btn-sm" data-range="month">本月</button>
+          <button class="btn btn-sm" data-range="lastMonth">上月</button>
+          <button class="btn btn-sm" data-range="all">全部</button>
+        </div>
+      </div>
+
+      <!-- ============ 列表统计 ============ -->
+      <section class="grid grid-3" style="margin-top:18px">
+        <div class="stat-card income">
+          <div class="label">筛选结果 · 收入</div>
+          <div class="value"><span id="filterIncome">0.00</span><span class="unit">元</span></div>
+        </div>
+        <div class="stat-card expense">
+          <div class="label">筛选结果 · 支出</div>
+          <div class="value"><span id="filterPay">0.00</span><span class="unit">元</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="label">筛选结果 · 结余</div>
+          <div class="value"><span id="filterBalance">0.00</span><span class="unit">元</span></div>
+        </div>
+      </section>
+
+      <!-- ============ 账单表格 ============ -->
+      <div class="card section-gap list-card">
+        <div class="card-head">
+          <h3>账单明细</h3>
+          <span class="badge gray" id="listSummary">共 0 条</span>
+        </div>
+
+        <div id="listWrap"><div class="loading">加载中…</div></div>
+
+        <!-- 分页 -->
+        <div class="pager" id="pager" style="display:none">
+          <div class="info" id="pagerInfo"></div>
+          <div class="pages" id="pagerPages"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+<script>
+/* =============== 账单列表页逻辑 =============== */
+
+const elStart = document.querySelector('#startDate');
+const elEnd = document.querySelector('#endDate');
+const elType = document.querySelector('#type');
+const elKeyword = document.querySelector('#keyword');
+
+/** 当前页码与每页条数 */
+let page = 1;
+const pageSize = 8;
+
+/** 当前筛选条件 */
+let filters = { startDate: '', endDate: '', type: '', keyword: '' };
+
+/* ---------- 初始化 ---------- */
+function init() {
+  if (!checkLogin()) return;
+  // 默认筛选本月，避免一进来就全量拉取
+  applyRange('month');
+}
+
+/* ---------- 组装筛选条件并发起请求 ---------- */
+async function loadList() {
+  const wrap = document.querySelector('#listWrap');
+  wrap.innerHTML = '<div class="loading">加载中…</div>';
+
+  try {
+    const res = await request('/bill/list', 'get', { ...filters, page, pageSize });
+    if (res.code !== 200) return toast(res.msg, 'error');
+
+    const { list, total } = res.data;
+    renderTable(list);
+    renderPager(total);
+
+    // 统计当前筛选结果（在已取回的数据上做汇总展示）
+    const income = list.filter(i => Number(i.type) === 1).reduce((s, i) => s + Number(i.money), 0);
+    const pay = list.filter(i => Number(i.type) === 2).reduce((s, i) => s + Number(i.money), 0);
+    document.querySelector('#filterIncome').innerText = fmtMoney(income);
+    document.querySelector('#filterPay').innerText = fmtMoney(pay);
+    document.querySelector('#filterBalance').innerText = fmtMoney(income - pay);
+    document.querySelector('#listSummary').innerText = `共 ${total} 条`;
+  } catch (e) {
+    wrap.innerHTML = emptyHtml('数据加载失败，请确认后端服务已启动', '⚠️');
+  }
+}
+
+/* ---------- 渲染表格 ---------- */
+function renderTable(list) {
+  const wrap = document.querySelector('#listWrap');
+
+  if (!list.length) {
+    wrap.innerHTML = emptyHtml('没有符合条件的账单，换个筛选条件试试', '🔍');
+    return;
+  }
+
+  wrap.innerHTML = `
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th style="width:120px">日期</th>
+            <th style="width:90px">类型</th>
+            <th style="width:120px">分类</th>
+            <th style="width:130px">金额（元）</th>
+            <th>备注</th>
+            <th style="width:150px;text-align:right">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map(item => {
+            const isIncome = Number(item.type) === 1;
+            const cls = isIncome ? 'income' : 'expense';
+            return `
+              <tr>
+                <td class="col-date">${item.bill_date}</td>
+                <td><span class="badge ${cls}">${isIncome ? '收入' : '支出'}</span></td>
+                <td><span class="badge cat">${categoryIcon(item.type, item.category)} ${escapeHtml(item.category)}</span></td>
+                <td class="col-money ${cls}">${fmtSigned(item.money, item.type)}</td>
+                <td>${escapeHtml(item.remark) || '<span style="color:var(--text-muted)">—</span>'}</td>
+                <td class="col-actions">
+                  <button class="btn btn-sm" onclick="editBill(${item.id})">修改</button>
+                  <button class="btn btn-sm btn-danger" onclick="delBill(${item.id})">删除</button>
+                </td>
+              </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+/* ---------- 渲染分页 ---------- */
+function renderPager(total) {
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const pager = document.querySelector('#pager');
+
+  if (total === 0) { pager.style.display = 'none'; return; }
+  pager.style.display = 'flex';
+
+  document.querySelector('#pagerInfo').innerText =
+    `第 ${page} / ${totalPages} 页，共 ${total} 条记录`;
+
+  // 页码按钮：最多展示 5 个，带上一页 / 下一页
+  let html = `<button ${page === 1 ? 'disabled' : ''} onclick="goPage(${page - 1})">上一页</button>`;
+
+  const start = Math.max(1, Math.min(page - 2, totalPages - 4));
+  const end = Math.min(totalPages, start + 4);
+  for (let i = start; i <= end; i++) {
+    html += `<button class="${i === page ? 'on' : ''}" onclick="goPage(${i})">${i}</button>`;
+  }
+
+  html += `<button ${page === totalPages ? 'disabled' : ''} onclick="goPage(${page + 1})">下一页</button>`;
+  document.querySelector('#pagerPages').innerHTML = html;
+}
+
+function goPage(p) {
+  page = p;
+  loadList();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---------- 收集筛选条件 ---------- */
+function collectFilters() {
+  const s = elStart.value, e = elEnd.value;
+  // 日期区间校验：开始日期不能晚于结束日期
+  if (s && e && s > e) {
+    toast('开始日期不能晚于结束日期', 'warning');
+    return false;
+  }
+  filters = {
+    startDate: s,
+    endDate: e,
+    type: elType.value,
+    keyword: elKeyword.value.trim()
+  };
+  return true;
+}
+
+/* ---------- 快捷时间范围 ---------- */
+function applyRange(range) {
+  const t = today();
+  const m = monthRange(0);
+  const lm = monthRange(-1);
+
+  const map = {
+    today: { startDate: t, endDate: t },
+    week: { startDate: shiftDay(-6), endDate: t },
+    month: { startDate: m.start, endDate: m.end },
+    lastMonth: { startDate: lm.start, endDate: lm.end },
+    all: { startDate: '', endDate: '' }
+  };
+
+  const r = map[range] || map.all;
+  elStart.value = r.startDate;
+  elEnd.value = r.endDate;
+
+  if (!collectFilters()) return;
+  page = 1;
+  loadList();
+}
+
+/** 取 N 天前的日期 */
+function shiftDay(n) {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/* ---------- 查询 / 重置 ---------- */
+document.querySelector('#searchBtn').addEventListener('click', () => {
+  if (!collectFilters()) return;
+  page = 1;
+  loadList();
+});
+
+document.querySelector('#resetFilterBtn').addEventListener('click', () => {
+  elStart.value = '';
+  elEnd.value = '';
+  elType.value = '';
+  elKeyword.value = '';
+  document.querySelectorAll('[data-range]').forEach(btn => btn.classList.remove('on'));
+  page = 1;
+  collectFilters();
+  loadList();
+});
+
+document.querySelectorAll('[data-range]').forEach(btn => {
+  btn.addEventListener('click', () => applyRange(btn.dataset.range));
+});
+
+/* 关键字输入防抖：停止输入 400ms 后自动查询 */
+elKeyword.addEventListener('input', debounce(() => {
+  if (!collectFilters()) return;
+  page = 1;
+  loadList();
+}, 400));
+
+/* 回车快速查询 */
+document.querySelectorAll('.filter-bar input, .filter-bar select').forEach(el =>
+  el.addEventListener('keydown', e => { if (e.key === 'Enter') document.querySelector('#searchBtn').click(); })
+);
+
+/* ---------- 修改 / 删除 ---------- */
+function editBill(id) {
+  location.href = 'addBill.html?id=' + id;
+}
+
+async function delBill(id) {
+  const yes = await confirmBox('删除后无法恢复，确定要删除这条账单吗？', '删除确认');
+  if (!yes) return;
+
+  try {
+    const res = await request('/bill/delete', 'post', { id });
+    if (res.code === 200) {
+      toast('删除成功', 'success');
+      // 如果删的是当前页最后一条，自动回退一页
+      loadList();
+    } else {
+      toast(res.msg, 'error');
+    }
+  } catch (e) { /* 已统一提示 */ }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

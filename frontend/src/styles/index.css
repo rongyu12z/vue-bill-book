@@ -1,0 +1,82 @@
+/* =====================================================================
+   index.css —— 首页总览专用样式
+   依赖：common.css（变量、卡片、账单条目、进度条等公共样式）
+   内容分区：
+   1. 最近账单列表    2. 本月收支概览    3. 空状态按钮
+   4. 响应式
+   ===================================================================== */
+
+/* ---------------- 1. 最近账单列表 ---------------- */
+/* 固定可视高度 + 内部滚动，避免条目数量变化时左右两栏高度不齐 */
+.recent-list {
+  max-height: 430px;
+  overflow-y: auto;
+  margin: -4px -8px;
+  padding: 0 8px;
+}
+.recent-list::-webkit-scrollbar { width: 6px; }
+.recent-list::-webkit-scrollbar-thumb { background: #dfe4ee; border-radius: 3px; }
+.recent-list::-webkit-scrollbar-thumb:hover { background: #c9d1e0; }
+
+/* 列表条目在首页更紧凑，hover 有轻微反馈 */
+.recent-list .bill-item {
+  padding: 12px 8px;
+  border-radius: var(--radius-sm);
+  transition: background 0.18s;
+}
+.recent-list .bill-item:hover { background: #fafbfe; }
+.recent-list .bill-item:hover .dot { transform: scale(1.06); }
+.recent-list .bill-item .dot { transition: transform 0.18s; }
+
+/* ---------------- 2. 本月收支概览 ---------------- */
+/* 收入 / 支出 两列数值 */
+.month-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.88rem;
+  color: var(--text-sub);
+}
+.month-summary b {
+  font-size: 1.02rem;
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+}
+/* 中式记账配色：收入红、支出绿 */
+.v-income { color: var(--income); }
+.v-expense { color: var(--expense); }
+
+/* 进度条下方的说明行 */
+.month-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+.month-foot #monthRate {
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: var(--bg);
+  white-space: nowrap;
+}
+
+/* ---------------- 3. 空状态按钮 ---------------- */
+.empty-actions {
+  text-align: center;
+  margin: -12px 0 8px;
+}
+
+/* ---------------- 4. 响应式 ---------------- */
+@media (max-width: 768px) {
+  /* 单列布局时不再限高，随内容自然展开 */
+  .recent-list {
+    max-height: none;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+  .month-foot { flex-direction: column; align-items: flex-start; gap: 4px; }
+}

@@ -1,0 +1,92 @@
+/* =====================================================================
+   addBill.css —— 记账录入页专用样式（新增 / 编辑 二合一）
+   依赖：common.css（表单、单选组、分类标签等公共样式）
+   内容分区：
+   1. 左侧提示卡    2. 金额输入    3. 分类标签
+   4. 备注与字数    5. 表单按钮    6. 校验动效    7. 响应式
+   ===================================================================== */
+
+/* ---------------- 1. 左侧提示卡 ---------------- */
+/* 与右侧表单等高对齐时保持顶部对齐，不要被拉伸 */
+.tips-card { align-self: start; }
+
+.tip-list {
+  font-size: 0.88rem;
+  color: var(--text-sub);
+  line-height: 2;
+}
+.tip-list li {
+  position: relative;
+  padding-left: 15px;
+}
+.tip-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.85em;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--primary);
+  opacity: 0.55;
+}
+
+.tips-card .auth-tip { margin-top: 18px; }
+
+/* ---------------- 2. 金额输入 ---------------- */
+/* 金额是表单核心，放大字号并隐藏数字微调箭头 */
+.money-input {
+  height: 48px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums;
+}
+.money-input::-webkit-outer-spin-button,
+.money-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.money-input[type="number"] { -moz-appearance: textfield; }
+
+/* ---------------- 3. 分类标签 ---------------- */
+.tag-picker .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1;
+}
+.tag-picker .tag:hover { transform: translateY(-1px); }
+
+/* ---------------- 4. 备注与字数统计 ---------------- */
+.counter {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: right;
+  min-height: 0;
+}
+.counter.full { color: var(--income); }
+
+/* ---------------- 5. 表单按钮 ---------------- */
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+}
+.form-actions .btn-primary { flex: 1; }
+.form-actions .btn[type="reset"] { min-width: 96px; }
+
+/* ---------------- 6. 校验动效 ---------------- */
+/* 校验失败时输入框轻微抖动，比单纯变红更醒目 */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-4px); }
+  75%      { transform: translateX(4px); }
+}
+.input.error { animation: shake 0.28s ease; }
+
+/* ---------------- 7. 响应式 ---------------- */
+@media (max-width: 768px) {
+  .form-actions { flex-direction: column-reverse; }
+  .form-actions .btn { width: 100%; }
+  .form-actions .btn[type="reset"] { min-width: 0; }
+}

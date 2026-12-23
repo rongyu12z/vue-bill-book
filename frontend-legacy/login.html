@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户登录 - 个人记账本</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/login.css">
+  <script src="js/axios.min.js"></script>
+  <script src="js/common.js"></script>
+</head>
+<body class="auth-page" data-page="login">
+
+  <!-- 顶部品牌 -->
+  <div class="auth-top">
+    <a class="brand" href="login.html">
+      <span class="logo"></span>
+      <span>个人记账本<small>BILL BOOK</small></span>
+    </a>
+  </div>
+
+  <main class="auth-main">
+    <!-- 左侧介绍区 -->
+    <section class="auth-intro">
+      <span class="eyebrow">作品展示</span>
+      <h1>随手记一笔，<br>让每一分钱<em>都有迹可循</em></h1>
+      <p class="lead">记录每天的收支、按月查看趋势、分析钱花在了哪里。所有数据保存在数据库中，刷新浏览器也不会丢失。</p>
+
+      <div class="auth-feature">
+        <div class="fi">📝</div>
+        <div>
+          <div class="ft">快速记账</div>
+          <div class="fd">收入支出分类记录，3 秒记完一笔</div>
+        </div>
+      </div>
+      <div class="auth-feature">
+        <div class="fi">📊</div>
+        <div>
+          <div class="ft">收支统计</div>
+          <div class="fd">总览、月度趋势、分类占比一目了然</div>
+        </div>
+      </div>
+      <div class="auth-feature">
+        <div class="fi">🔍</div>
+        <div>
+          <div class="ft">条件筛选</div>
+          <div class="fd">按日期区间、收支类型、关键字查账单</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧登录表单 -->
+    <section class="auth-card">
+      <h2>欢迎回来</h2>
+      <p class="sub">登录后即可查看和记录你的账单</p>
+
+      <form id="loginForm" novalidate>
+        <div class="form-row">
+          <label for="username">用户名</label>
+          <div class="input-icon">
+            <span class="ico">👤</span>
+            <input class="input" type="text" id="username" placeholder="请输入用户名" autocomplete="username">
+          </div>
+          <div class="tip-error" id="errUsername"></div>
+        </div>
+
+        <div class="form-row">
+          <label for="password">密码</label>
+          <div class="input-icon">
+            <span class="ico">🔒</span>
+            <input class="input" type="password" id="password" placeholder="请输入密码" autocomplete="current-password">
+            <button type="button" class="toggle-pwd" id="togglePwd">显示</button>
+          </div>
+          <div class="tip-error" id="errPassword"></div>
+        </div>
+
+        <div class="auth-foot">
+          <label><input type="checkbox" id="remember" checked> 记住用户名</label>
+          <a href="register.html">忘记密码？</a>
+        </div>
+
+        <button class="btn btn-primary btn-block" type="submit" id="loginBtn">登 录</button>
+      </form>
+
+      <div class="auth-switch">还没有账号？<a href="register.html">立即注册</a></div>
+
+      <div class="auth-tip">
+        测试账号：<b>admin</b> / <b>123456</b> <b></b> 
+      </div>
+    </section>
+  </main>
+
+<script>
+/* =============== 登录页逻辑 =============== */
+const form = document.querySelector('#loginForm');
+const elUser = document.querySelector('#username');
+const elPwd = document.querySelector('#password');
+const elBtn = document.querySelector('#loginBtn');
+
+/* 记住用户名：下次打开自动填充 */
+const remembered = localStorage.getItem('bill_remember_user');
+if (remembered) elUser.value = remembered;
+
+/* 密码显示 / 隐藏切换 */
+document.querySelector('#togglePwd').addEventListener('click', function () {
+  const isPwd = elPwd.type === 'password';
+  elPwd.type = isPwd ? 'text' : 'password';
+  this.textContent = isPwd ? '隐藏' : '显示';
+});
+
+/* 输入时清除该字段的错误提示 */
+elUser.addEventListener('input', () => setError('username', ''));
+elPwd.addEventListener('input', () => setError('password', ''));
+
+/** 显示字段错误：给输入框加红框 + 下方红字提示 */
+function setError(field, msg) {
+  const map = { username: ['#username', '#errUsername'], password: ['#password', '#errPassword'] };
+  const [inputSel, tipSel] = map[field];
+  document.querySelector(inputSel).classList.toggle('error', !!msg);
+  document.querySelector(tipSel).innerText = msg;
+}
+
+/* ---------- 表单校验（JS 交互效果之一） ---------- */
+function validate() {
+  let pass = true;
+  const username = elUser.value.trim();
+  const password = elPwd.value.trim();
+
+  if (!username) {
+    setError('username', '请输入用户名');
+    pass = false;
+  } else if (username.length < 3) {
+    setError('username', '用户名至少 3 个字符');
+    pass = false;
+  }
+
+  if (!password) {
+    setError('password', '请输入密码');
+    pass = false;
+  } else if (password.length < 6) {
+    setError('password', '密码长度不能少于 6 位');
+    pass = false;
+  }
+
+  return pass;
+}
+
+/* ---------- 提交登录 ---------- */
+form.addEventListener('submit', async function (e) {
+  e.preventDefault();                 // 阻止表单默认提交刷新页面
+  if (!validate()) {
+    toast('请检查表单填写是否正确', 'warning');
+    return;
+  }
+
+  elBtn.disabled = true;
+  elBtn.innerText = '登录中…';
+
+  try {
+    const res = await request('/user/login', 'post', {
+      username: elUser.value.trim(),
+      password: elPwd.value.trim()
+    });
+
+    if (res.code === 200) {
+      // 1. 保存登录态
+      setLogin(res.data.token, res.data.username);
+
+      // 2. 记住用户名
+      if (document.querySelector('#remember').checked) {
+        localStorage.setItem('bill_remember_user', elUser.value.trim());
+      } else {
+        localStorage.removeItem('bill_remember_user');
+      }
+
+      toast('登录成功，正在进入首页…', 'success', 1200);
+
+      // 3. 跳转：优先回到被拦截的页面
+      const redirect = getQuery('redirect');
+      setTimeout(() => location.replace(redirect || 'index.html'), 600);
+    } else {
+      toast(res.msg, 'error');
+      elBtn.disabled = false;
+      elBtn.innerText = '登 录';
+    }
+  } catch (err) {
+    elBtn.disabled = false;
+    elBtn.innerText = '登 录';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>记账录入 - 个人记账本</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/addBill.css">
+  <script src="js/axios.min.js"></script>
+  <script src="js/common.js"></script>
+</head>
+<body data-page="addBill">
+
+  <main class="main">
+    <div class="container">
+
+      <div class="page-head">
+        <div>
+          <h2 id="pageTitle">记一笔</h2>
+          <div class="desc">选择收支类型，填写金额和分类即可完成记录</div>
+        </div>
+        <a class="btn" href="billList.html">返回账单列表</a>
+      </div>
+
+      <section class="grid grid-1-2">
+
+        <!-- 左侧说明卡片 -->
+        <div class="card tips-card">
+          <div class="card-head"><h3>填写小提示</h3></div>
+          <ul class="tip-list">
+            <li>金额必须为大于 0 的数字，最多两位小数</li>
+            <li>日期默认为今天，可往前补记历史账单</li>
+            <li>分类会作为统计分析页的统计维度</li>
+            <li>备注选填，用于记录这笔钱花在哪里</li>
+            <li>保存后数据写入 MySQL 数据库，刷新不丢失</li>
+          </ul>
+
+          <div class="auth-tip">
+            <b>小技巧：</b>在首页点击「记收入 / 记支出」按钮进入本页时，收支类型会自动切换。
+          </div>
+        </div>
+
+        <!-- 右侧表单卡片 -->
+        <div class="card">
+          <form id="billForm" novalidate>
+
+            <!-- 收支类型 -->
+            <div class="form-row">
+              <label>收支类型<span class="req">*</span></label>
+              <div class="radio-group">
+                <label class="radio-item income">
+                  <input type="radio" name="type" value="1" checked> 收入
+                </label>
+                <label class="radio-item expense">
+                  <input type="radio" name="type" value="2"> 支出
+                </label>
+              </div>
+            </div>
+
+            <!-- 金额 -->
+            <div class="form-row">
+              <label for="money">金额（元）<span class="req">*</span></label>
+              <input class="input money-input" type="number" id="money" step="0.01" min="0.01"
+                     placeholder="0.00">
+              <div class="tip-error" id="errMoney"></div>
+            </div>
+
+            <!-- 分类 -->
+            <div class="form-row">
+              <label>分类<span class="req">*</span></label>
+              <div class="tag-picker" id="catPicker"></div>
+              <div class="tip-error" id="errCat"></div>
+            </div>
+
+            <!-- 日期 -->
+            <div class="form-row">
+              <label for="billDate">账单日期<span class="req">*</span></label>
+              <input class="input" type="date" id="billDate">
+              <div class="tip-error" id="errDate"></div>
+            </div>
+
+            <!-- 备注 -->
+            <div class="form-row">
+              <label for="remark">备注</label>
+              <textarea class="textarea" id="remark" maxlength="200"
+                        placeholder="例如：早餐、地铁充值、本月房租（选填，最多 200 字）"></textarea>
+              <div class="tip-error" id="remarkCount" style="color:var(--text-muted);text-align:right">0 / 200</div>
+            </div>
+
+            <div style="display:flex;gap:12px;margin-top:6px">
+              <button class="btn btn-primary" type="submit" id="submitBtn" style="flex:1">保存账单</button>
+              <button class="btn" type="reset" id="resetBtn">重 置</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+<script>
+/* =============== 记账录入页逻辑（新增 / 编辑 二合一） =============== */
+
+const billForm = document.querySelector('#billForm');
+const elMoney = document.querySelector('#money');
+const elDate = document.querySelector('#billDate');
+const elRemark = document.querySelector('#remark');
+const submitBtn = document.querySelector('#submitBtn');
+
+/** 当前选中的分类 */
+let currentCategory = '';
+
+/** 编辑模式下的账单 id（从 URL ?id=xx 读取，为空表示新增） */
+const editId = getQuery('id');
+
+/* ---------- 页面初始化 ---------- */
+async function init() {
+  if (!checkLogin()) return;
+
+  // 1. 日期默认今天
+  elDate.value = today();
+
+  // 2. 如果带 ?type=2，说明是从首页「记支出」进来的
+  const urlType = getQuery('type');
+  if (urlType === '1' || urlType === '2') {
+    document.querySelector(`input[name="type"][value="${urlType}"]`).checked = true;
+  }
+
+  // 3. 渲染分类标签
+  renderCategories();
+
+  // 4. 编辑模式：回填已有数据
+  if (editId) {
+    document.querySelector('#pageTitle').innerText = '修改账单';
+    submitBtn.innerText = '保存修改';
+    await loadDetail(editId);
+  }
+}
+
+/* ---------- 按收支类型渲染分类标签 ---------- */
+function renderCategories(keep) {
+  const type = Number(document.querySelector('input[name="type"]:checked').value);
+  const list = categoriesOf(type);
+  const picker = document.querySelector('#catPicker');
+
+  // 尽量保留原来选中的分类，切类型时如果有同名分类则继续选中
+  const names = list.map(c => c.name);
+  currentCategory = names.includes(keep ?? currentCategory) ? (keep ?? currentCategory) : list[0].name;
+
+  picker.innerHTML = list.map(c =>
+    `<button type="button" class="tag ${c.name === currentCategory ? 'on' : ''}" data-name="${c.name}">
+       ${c.icon} ${c.name}
+     </button>`
+  ).join('');
+
+  // 事件委托：点击标签切换选中状态
+  picker.onclick = e => {
+    const btn = e.target.closest('.tag');
+    if (!btn) return;
+    picker.querySelectorAll('.tag').forEach(t => t.classList.remove('on'));
+    btn.classList.add('on');
+    currentCategory = btn.dataset.name;
+    setError('cat', '');
+  };
+}
+
+/* 切换收支类型时重新渲染分类 */
+document.querySelectorAll('input[name="type"]').forEach(radio => {
+  radio.addEventListener('change', () => renderCategories());
+});
+
+/* ---------- 编辑模式：读取账单详情回填表单 ---------- */
+async function loadDetail(id) {
+  try {
+    const res = await request('/bill/detail/' + id, 'get');
+    if (res.code !== 200) {
+      toast(res.msg, 'error');
+      setTimeout(() => location.replace('billList.html'), 900);
+      return;
+    }
+    const d = res.data;
+    document.querySelector(`input[name="type"][value="${d.type}"]`).checked = true;
+    elMoney.value = d.money;
+    elDate.value = String(d.bill_date).slice(0, 10);
+    elRemark.value = d.remark || '';
+    updateRemarkCount();
+    renderCategories(d.category);
+  } catch (e) { /* 统一错误已在 request 中提示 */ }
+}
+
+/* ---------- 备注字数统计 ---------- */
+function updateRemarkCount() {
+  const el = document.querySelector('#remarkCount');
+  const len = elRemark.value.length;
+  el.innerText = `${len} / 200`;
+  // 到达上限时高亮计数，提醒用户不能再输入
+  el.classList.toggle('full', len >= 200);
+}
+elRemark.addEventListener('input', updateRemarkCount);
+
+/* ---------- 表单校验 ---------- */
+function setError(field, msg) {
+  const map = { money: '#errMoney', cat: '#errCat', date: '#errDate' };
+  document.querySelector(map[field]).innerText = msg;
+  if (field === 'money') elMoney.classList.toggle('error', !!msg);
+}
+
+function validate() {
+  let pass = true;
+  const money = elMoney.value.trim();
+
+  // 金额：非空 + 正数 + 最多两位小数
+  if (!money) {
+    setError('money', '请输入金额'); pass = false;
+  } else if (Number(money) <= 0 || Number.isNaN(Number(money))) {
+    setError('money', '金额必须是大于 0 的数字'); pass = false;
+  } else if (!/^\d+(\.\d{1,2})?$/.test(money)) {
+    setError('money', '金额最多保留两位小数'); pass = false;
+  } else if (Number(money) > 99999999) {
+    setError('money', '金额超出可录入范围'); pass = false;
+  }
+
+  // 分类
+  if (!currentCategory) { setError('cat', '请选择分类'); pass = false; }
+
+  // 日期：非空 + 不能是未来日期
+  if (!elDate.value) {
+    setError('date', '请选择账单日期'); pass = false;
+  } else if (elDate.value > today()) {
+    setError('date', '不能记录未来日期的账单'); pass = false;
+  }
+
+  return pass;
+}
+
+elMoney.addEventListener('input', () => setError('money', ''));
+elDate.addEventListener('change', () => setError('date', ''));
+
+/* ---------- 提交保存 ---------- */
+billForm.addEventListener('submit', async function (e) {
+  e.preventDefault();
+  if (!validate()) {
+    toast('表单填写有误，请检查后提交', 'warning');
+    return;
+  }
+
+  const payload = {
+    type: Number(document.querySelector('input[name="type"]:checked').value),
+    money: Number(elMoney.value),
+    category: currentCategory,
+    bill_date: elDate.value,
+    remark: elRemark.value.trim()
+  };
+
+  submitBtn.disabled = true;
+  submitBtn.innerText = '保存中…';
+
+  try {
+    // 编辑模式带上 id，走修改接口
+    const res = editId
+      ? await request('/bill/update', 'post', { ...payload, id: Number(editId) })
+      : await request('/bill/add', 'post', payload);
+
+    if (res.code === 200) {
+      toast(editId ? '修改成功' : '记账成功', 'success');
+      setTimeout(() => location.replace('billList.html'), 800);
+    } else {
+      toast(res.msg, 'error');
+      submitBtn.disabled = false;
+      submitBtn.innerText = editId ? '保存修改' : '保存账单';
+    }
+  } catch (err) {
+    submitBtn.disabled = false;
+    submitBtn.innerText = editId ? '保存修改' : '保存账单';
+  }
+});
+
+/* 重置表单 */
+document.querySelector('#resetBtn').addEventListener('click', () => {
+  setTimeout(() => {
+    elDate.value = today();
+    elMoney.value = '';
+    elRemark.value = '';
+    currentCategory = '';
+    renderCategories();
+    updateRemarkCount();
+    ['money', 'cat', 'date'].forEach(f => setError(f, ''));
+  }, 0);
+});
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

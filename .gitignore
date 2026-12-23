@@ -1,0 +1,12 @@
+# WorkBuddy 工作区数据
+.workbuddy/
+
+# 依赖目录
+node_modules/
+
+# 本地环境与日志
+.env
+.env.local
+*.log
+.DS_Store
+Thumbs.db

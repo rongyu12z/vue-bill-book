@@ -1,0 +1,94 @@
+/* =====================================================================
+   statistic.css —— 统计分析页专用样式
+   依赖：common.css（卡片、统计卡、表格等公共样式）
+   内容分区：
+   1. 统计区间选择    2. 图表容器    3. 分类明细表
+   4. 记账小结        5. 响应式
+   ===================================================================== */
+
+/* ---------------- 1. 统计区间选择 ---------------- */
+.range-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.range-picker .label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.range-picker .select {
+  width: 140px;
+  height: 38px;
+}
+
+/* ---------------- 2. 图表容器 ---------------- */
+/* Chart.js 需要父容器有确定高度才能正确自适应 */
+.chart-box {
+  position: relative;
+  height: 300px;
+}
+.chart-box.sm { height: 280px; }
+
+/* 图表加载前的占位，避免出现空白跳动 */
+.chart-box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, #f7f9fd 25%, #f1f4fa 37%, #f7f9fd 63%);
+  background-size: 400% 100%;
+  animation: chartSkeleton 1.4s ease infinite;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.chart-box.loading::before { opacity: 1; }
+
+@keyframes chartSkeleton {
+  0%   { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* 分类构成图条目多时，给容器留一点内边距 */
+.chart-box.sm { padding-right: 6px; }
+
+/* ---------------- 3. 分类明细表 ---------------- */
+.cat-table .table { min-width: auto; }
+.cat-table .table thead th { white-space: nowrap; }
+.cat-table .table tbody td { padding: 11px 12px; }
+.cat-table .table tbody tr:last-child td {
+  background: #f8fafd;
+  font-weight: 600;
+}
+.cat-table .badge.cat {
+  gap: 5px;
+  background: var(--bg);
+}
+
+/* ---------------- 4. 记账小结 ---------------- */
+.summary-list {
+  font-size: 0.92rem;
+  color: var(--text-sub);
+  line-height: 2;
+}
+.summary-list > div {
+  position: relative;
+  padding-left: 16px;
+}
+.summary-list > div::before {
+  content: "·";
+  position: absolute;
+  left: 4px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.summary-list b { color: var(--text); }
+
+/* ---------------- 5. 响应式 ---------------- */
+@media (max-width: 768px) {
+  .chart-box { height: 260px; }
+  .chart-box.sm { height: 240px; }
+  .range-picker { width: 100%; }
+  .range-picker .select { flex: 1; width: auto; }
+}

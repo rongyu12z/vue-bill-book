@@ -1,0 +1,380 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "admin",
+      "password": "316c354228048d43f41d8ea3bbd38ca2950183ca989f39b621ce5ded28b6e948",
+      "create_time": "2026-09-22T02:37:32.803Z"
+    },
+    {
+      "id": 2,
+      "username": "demo",
+      "password": "316c354228048d43f41d8ea3bbd38ca2950183ca989f39b621ce5ded28b6e948",
+      "create_time": "2026-09-22T02:37:32.804Z"
+    }
+  ],
+  "bills": [
+    {
+      "id": 1,
+      "user_id": 1,
+      "type": 1,
+      "money": 8600,
+      "category": "工资",
+      "remark": "本月工资",
+      "bill_date": "2026-05-10",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 2,
+      "user_id": 1,
+      "type": 2,
+      "money": 1800,
+      "category": "居住",
+      "remark": "房租",
+      "bill_date": "2026-05-11",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 3,
+      "user_id": 1,
+      "type": 2,
+      "money": 920.5,
+      "category": "餐饮",
+      "remark": "日常吃饭",
+      "bill_date": "2026-05-20",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 4,
+      "user_id": 1,
+      "type": 2,
+      "money": 260,
+      "category": "购物",
+      "remark": "生活用品",
+      "bill_date": "2026-05-18",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 5,
+      "user_id": 1,
+      "type": 2,
+      "money": 191,
+      "category": "交通",
+      "remark": "地铁公交充值",
+      "bill_date": "2026-05-16",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 6,
+      "user_id": 1,
+      "type": 1,
+      "money": 8600,
+      "category": "工资",
+      "remark": "本月工资",
+      "bill_date": "2026-06-10",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 7,
+      "user_id": 1,
+      "type": 2,
+      "money": 1800,
+      "category": "居住",
+      "remark": "房租",
+      "bill_date": "2026-06-11",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 8,
+      "user_id": 1,
+      "type": 2,
+      "money": 1120,
+      "category": "餐饮",
+      "remark": "日常吃饭",
+      "bill_date": "2026-06-20",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 9,
+      "user_id": 1,
+      "type": 2,
+      "money": 430,
+      "category": "购物",
+      "remark": "生活用品",
+      "bill_date": "2026-06-18",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 10,
+      "user_id": 1,
+      "type": 2,
+      "money": 182,
+      "category": "交通",
+      "remark": "地铁公交充值",
+      "bill_date": "2026-06-16",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 11,
+      "user_id": 1,
+      "type": 1,
+      "money": 8800,
+      "category": "工资",
+      "remark": "本月工资",
+      "bill_date": "2026-07-10",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 12,
+      "user_id": 1,
+      "type": 2,
+      "money": 1800,
+      "category": "居住",
+      "remark": "房租",
+      "bill_date": "2026-07-11",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 13,
+      "user_id": 1,
+      "type": 2,
+      "money": 880,
+      "category": "餐饮",
+      "remark": "日常吃饭",
+      "bill_date": "2026-07-20",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 14,
+      "user_id": 1,
+      "type": 2,
+      "money": 310,
+      "category": "购物",
+      "remark": "生活用品",
+      "bill_date": "2026-07-18",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 15,
+      "user_id": 1,
+      "type": 2,
+      "money": 161,
+      "category": "交通",
+      "remark": "地铁公交充值",
+      "bill_date": "2026-07-16",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 16,
+      "user_id": 1,
+      "type": 2,
+      "money": 128,
+      "category": "娱乐",
+      "remark": "电影 + 视频会员",
+      "bill_date": "2026-07-22",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 17,
+      "user_id": 1,
+      "type": 1,
+      "money": 300,
+      "category": "兼职",
+      "remark": "周末接单",
+      "bill_date": "2026-07-15",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 18,
+      "user_id": 1,
+      "type": 2,
+      "money": 79,
+      "category": "学习",
+      "remark": "技术书籍",
+      "bill_date": "2026-07-19",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 19,
+      "user_id": 1,
+      "type": 1,
+      "money": 8800,
+      "category": "工资",
+      "remark": "本月工资",
+      "bill_date": "2026-08-10",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 20,
+      "user_id": 1,
+      "type": 2,
+      "money": 1800,
+      "category": "居住",
+      "remark": "房租",
+      "bill_date": "2026-08-11",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 21,
+      "user_id": 1,
+      "type": 2,
+      "money": 1080,
+      "category": "餐饮",
+      "remark": "日常吃饭",
+      "bill_date": "2026-08-20",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 22,
+      "user_id": 1,
+      "type": 2,
+      "money": 520,
+      "category": "购物",
+      "remark": "生活用品",
+      "bill_date": "2026-08-18",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 23,
+      "user_id": 1,
+      "type": 2,
+      "money": 205,
+      "category": "交通",
+      "remark": "地铁公交充值",
+      "bill_date": "2026-08-16",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 24,
+      "user_id": 1,
+      "type": 2,
+      "money": 128,
+      "category": "娱乐",
+      "remark": "电影 + 视频会员",
+      "bill_date": "2026-08-22",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 25,
+      "user_id": 1,
+      "type": 1,
+      "money": 300,
+      "category": "兼职",
+      "remark": "周末接单",
+      "bill_date": "2026-08-15",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 26,
+      "user_id": 1,
+      "type": 2,
+      "money": 79,
+      "category": "学习",
+      "remark": "技术书籍",
+      "bill_date": "2026-08-19",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 27,
+      "user_id": 1,
+      "type": 1,
+      "money": 8900,
+      "category": "工资",
+      "remark": "本月工资",
+      "bill_date": "2026-09-10",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 28,
+      "user_id": 1,
+      "type": 2,
+      "money": 1800,
+      "category": "居住",
+      "remark": "房租",
+      "bill_date": "2026-09-11",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 29,
+      "user_id": 1,
+      "type": 2,
+      "money": 640,
+      "category": "餐饮",
+      "remark": "日常吃饭",
+      "bill_date": "2026-09-20",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 30,
+      "user_id": 1,
+      "type": 2,
+      "money": 268,
+      "category": "购物",
+      "remark": "生活用品",
+      "bill_date": "2026-09-18",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 31,
+      "user_id": 1,
+      "type": 2,
+      "money": 166,
+      "category": "交通",
+      "remark": "地铁公交充值",
+      "bill_date": "2026-09-16",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 32,
+      "user_id": 1,
+      "type": 2,
+      "money": 128,
+      "category": "娱乐",
+      "remark": "电影 + 视频会员",
+      "bill_date": "2026-09-22",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 33,
+      "user_id": 1,
+      "type": 1,
+      "money": 300,
+      "category": "兼职",
+      "remark": "周末接单",
+      "bill_date": "2026-09-15",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 34,
+      "user_id": 1,
+      "type": 2,
+      "money": 79,
+      "category": "学习",
+      "remark": "技术书籍",
+      "bill_date": "2026-09-19",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 35,
+      "user_id": 2,
+      "type": 1,
+      "money": 5000,
+      "category": "工资",
+      "remark": "实习工资",
+      "bill_date": "2026-09-05",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    },
+    {
+      "id": 36,
+      "user_id": 2,
+      "type": 2,
+      "money": 600,
+      "category": "居住",
+      "remark": "合租房租",
+      "bill_date": "2026-09-06",
+      "create_time": "2026-09-22T02:37:32.805Z"
+    }
+  ],
+  "nextUserId": 3,
+  "nextBillId": 37
+}

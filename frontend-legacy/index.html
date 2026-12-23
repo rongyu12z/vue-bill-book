@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>首页总览 - 个人记账本</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/index.css">
+  <script src="js/axios.min.js"></script>
+  <script src="js/common.js"></script>
+</head>
+<body data-page="index">
+
+  <main class="main">
+    <div class="container">
+
+      <!-- 页面标题 -->
+      <div class="page-head">
+        <div>
+          <h2>记账总览</h2>
+          <div class="desc" id="greeting">正在加载你的财务概况…</div>
+        </div>
+        <a class="btn btn-primary" href="addBill.html">+ 记一笔</a>
+      </div>
+
+      <!-- ============ 模块一：收支总金额统计 ============ -->
+      <section class="grid grid-4" id="totalCards">
+        <div class="stat-card income">
+          <div class="label">总收入</div>
+          <div class="value"><span id="totalIncome">0.00</span><span class="unit">元</span></div>
+          <div class="sub" id="incomeSub">—</div>
+        </div>
+        <div class="stat-card expense">
+          <div class="label">总支出</div>
+          <div class="value"><span id="totalPay">0.00</span><span class="unit">元</span></div>
+          <div class="sub" id="paySub">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">总结余</div>
+          <div class="value"><span id="balance">0.00</span><span class="unit">元</span></div>
+          <div class="sub" id="balanceSub">收入 − 支出</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">累计账单</div>
+          <div class="value"><span id="totalCount">0</span><span class="unit">笔</span></div>
+          <div class="sub" id="countSub">共记录</div>
+        </div>
+      </section>
+
+      <!-- ============ 模块二 / 三 / 四 ============ -->
+      <section class="grid grid-2-1 section-gap">
+
+        <!-- 最近账单列表 -->
+        <div class="card">
+          <div class="card-head">
+            <h3>最近账单</h3>
+            <a class="more" href="billList.html">查看全部 →</a>
+          </div>
+          <div class="recent-list" id="recentList">
+            <div class="loading">加载中…</div>
+          </div>
+        </div>
+
+        <div>
+          <!-- 本月收支概览 -->
+          <div class="card">
+            <div class="card-head">
+              <h3>本月收支概览</h3>
+              <span class="badge gray" id="monthLabel">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.88rem;color:var(--text-sub)">
+              <span>收入 <b style="color:var(--income)" id="monthIncome">0.00</b></span>
+              <span>支出 <b style="color:var(--expense)" id="monthPay">0.00</b></span>
+            </div>
+            <!-- 支出占收入的比例条 -->
+            <div class="progress"><i id="monthBar" style="width:0%"></i></div>
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--text-muted)">
+              <span id="monthDesc">本月还没有记账哦</span>
+              <span id="monthRate">支出占比 0%</span>
+            </div>
+          </div>
+
+          <!-- 快捷操作按钮 -->
+          <div class="card" style="margin-top:18px">
+            <div class="card-head"><h3>快捷操作</h3></div>
+            <div class="quick-actions">
+              <a class="quick-btn" href="addBill.html?type=1">
+                <span class="ico">💰</span><span>记收入</span>
+              </a>
+              <a class="quick-btn" href="addBill.html?type=2">
+                <span class="ico">🧾</span><span>记支出</span>
+              </a>
+              <a class="quick-btn" href="billList.html">
+                <span class="ico">📋</span><span>账单列表</span>
+              </a>
+              <a class="quick-btn" href="statistic.html">
+                <span class="ico">📊</span><span>统计分析</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+<script>
+/* =============== 首页逻辑：数据动态渲染 =============== */
+
+/** 页面初始化 */
+async function init() {
+  // 登录拦截：未登录直接跳登录页
+  if (!checkLogin()) return;
+
+  const now = new Date();
+  document.querySelector('#greeting').innerText =
+    `${now.getFullYear()}年${now.getMonth() + 1}月 · 以下是你的收支概况`;
+
+  // 两个接口并行请求，减少等待时间
+  await Promise.all([loadStat(), loadRecent()]);
+}
+
+/* ---------- 收支总金额统计 + 本月概览 ---------- */
+async function loadStat() {
+  try {
+    const res = await request('/bill/stat', 'get');
+    if (res.code !== 200) return toast(res.msg, 'error');
+
+    const d = res.data;
+
+    // 顶部四张统计卡片
+    document.querySelector('#totalIncome').innerText = fmtMoney(d.totalIncome);
+    document.querySelector('#totalPay').innerText = fmtMoney(d.totalPay);
+    document.querySelector('#balance').innerText = fmtMoney(d.balance);
+    document.querySelector('#totalCount').innerText = d.totalCount;
+
+    document.querySelector('#incomeSub').innerText = `共 ${d.totalCount} 笔记录`;
+    document.querySelector('#paySub').innerText = `共 ${d.totalCount} 笔记录`;
+    document.querySelector('#balanceSub').innerText = d.balance >= 0 ? '收支平衡，继续保持 👍' : '支出已超过收入';
+    document.querySelector('#countSub').innerText = '收入与支出合计';
+
+    // 本月概览
+    document.querySelector('#monthLabel').innerText = `${now2().getMonth() + 1} 月`;
+    document.querySelector('#monthIncome').innerText = fmtMoney(d.monthIncome);
+    document.querySelector('#monthPay').innerText = fmtMoney(d.monthPay);
+
+    // 支出占收入的百分比（收入为 0 时按 100% 处理）
+    const rate = d.monthIncome > 0
+      ? Math.min(100, Math.round((d.monthPay / d.monthIncome) * 100))
+      : (d.monthPay > 0 ? 100 : 0);
+    document.querySelector('#monthBar').style.width = rate + '%';
+    document.querySelector('#monthRate').innerText = `支出占比 ${rate}%`;
+
+    document.querySelector('#monthDesc').innerText = d.monthCount > 0
+      ? `本月已记 ${d.monthCount} 笔，结余 ${fmtMoney(d.monthBalance)} 元`
+      : '本月还没有记账哦';
+  } catch (e) {
+    document.querySelector('#recentList').innerHTML = emptyHtml('数据加载失败，请确认后端服务已启动', '⚠️');
+  }
+}
+
+function now2() { return new Date(); }
+
+/* ---------- 最近账单列表（数据动态渲染） ---------- */
+async function loadRecent() {
+  try {
+    const res = await request('/bill/list', 'get', { page: 1, pageSize: 6 });
+    if (res.code !== 200) return;
+
+    const list = res.data.list;
+    const wrap = document.querySelector('#recentList');
+
+    if (!list.length) {
+      wrap.innerHTML = emptyHtml('还没有任何账单，去记第一笔吧', '🗒️') +
+        `<div class="empty-actions"><a class="btn btn-primary btn-sm" href="addBill.html">立即记一笔</a></div>`;
+      return;
+    }
+
+    // 用模板字符串动态生成 DOM
+    wrap.innerHTML = list.map(item => {
+      const isIncome = Number(item.type) === 1;
+      const cls = isIncome ? 'income' : 'expense';
+      return `
+        <div class="bill-item">
+          <div class="dot ${cls}">${categoryIcon(item.type, item.category)}</div>
+          <div class="meta">
+            <div class="t1">${escapeHtml(item.category)}${item.remark ? ' · ' + escapeHtml(item.remark) : ''}</div>
+            <div class="t2">${item.bill_date} · ${isIncome ? '收入' : '支出'}</div>
+          </div>
+          <div class="amt ${cls}">${fmtSigned(item.money, item.type)}</div>
+        </div>`;
+    }).join('');
+  } catch (e) {
+    document.querySelector('#recentList').innerHTML = emptyHtml('数据加载失败', '⚠️');
+  }
+}
+
+/* 页面加载完成后执行 */
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

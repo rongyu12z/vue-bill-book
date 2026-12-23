@@ -1,0 +1,79 @@
+/* =====================================================================
+   billList.css —— 账单列表页专用样式
+   依赖：common.css（卡片、筛选条、表格、分页等公共样式）
+   内容分区：
+   1. 筛选卡片      2. 快捷筛选按钮    3. 汇总统计卡
+   4. 明细表格      5. 分页            6. 响应式
+   ===================================================================== */
+
+/* ---------------- 1. 筛选卡片 ---------------- */
+.filter-card { padding: 18px 20px 20px; }
+
+/* 筛选条内日期输入框宽度统一（type=date 默认偏窄） */
+.filter-bar input[type="date"] { width: 158px; }
+
+/* ---------------- 2. 快捷筛选按钮 ---------------- */
+.quick-filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+.quick-filter .label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+/* 选中态：与导航选中色保持一致 */
+.quick-filter .btn.on {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  font-weight: 500;
+}
+
+/* ---------------- 3. 汇总统计卡 ---------------- */
+.list-stat .stat-card { padding: 16px 18px; }
+.list-stat .stat-card .value { font-size: 1.4rem; }
+.list-stat .stat-card::after { width: 64px; height: 64px; right: -18px; top: -18px; }
+
+/* ---------------- 4. 明细表格 ---------------- */
+.list-card { padding-bottom: 18px; }
+
+/* 备注列可能很长，做单行截断，保证表格不被撑开 */
+.list-card .table td:nth-child(5) {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 操作列按钮默认弱化，hover 行时才强调，减少视觉噪音 */
+.list-card .table tbody .col-actions .btn { opacity: 0.75; transition: all 0.18s; }
+.list-card .table tbody tr:hover .col-actions .btn { opacity: 1; }
+.list-card .table tbody .col-actions .btn-danger:hover {
+  background: var(--income);
+  border-color: var(--income);
+  color: #fff;
+  opacity: 1;
+}
+
+/* 分类徽标中的图标与文字间距 */
+.list-card .badge.cat { gap: 5px; }
+
+/* ---------------- 5. 分页 ---------------- */
+.pager { border-top: 1px solid #f2f5fa; padding-top: 16px; }
+
+/* ---------------- 6. 响应式 ---------------- */
+@media (max-width: 768px) {
+  .filter-card { padding: 14px 16px 16px; }
+  .quick-filter .btn { flex: 1 1 auto; }
+  .quick-filter .label { flex: 1 1 100%; }
+  .list-stat .stat-card::after { display: none; }
+  /* 小屏隐藏备注列，减少横向滚动 */
+  .list-card .table th:nth-child(5),
+  .list-card .table td:nth-child(5) { display: none; }
+}

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户注册 - 个人记账本</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/login.css">
+  <script src="js/axios.min.js"></script>
+  <script src="js/common.js"></script>
+</head>
+<body class="auth-page" data-page="register">
+
+  <div class="auth-top">
+    <a class="brand" href="login.html">
+      <span class="logo">记</span>
+      <span>个人记账本<small>BILL BOOK</small></span>
+    </a>
+  </div>
+
+  <main class="auth-main">
+    <!-- 左侧介绍区 -->
+    <section class="auth-intro">
+      <span class="eyebrow">新用户注册</span>
+      <h1>创建一个账号，<br>开始管理<em>你的钱袋子</em></h1>
+      <p class="lead">注册后即可录入收入与支出、按日期筛选账单、查看月度收支趋势与分类占比。</p>
+
+      <div class="auth-feature">
+        <div class="fi">🔐</div>
+        <div>
+          <div class="ft">密码加密存储</div>
+          <div class="fd">数据库中不保存明文密码</div>
+        </div>
+      </div>
+      <div class="auth-feature">
+        <div class="fi">🧱</div>
+        <div>
+          <div class="ft">数据持久化</div>
+          <div class="fd">账单写入 MySQL，刷新不丢失</div>
+        </div>
+      </div>
+      <div class="auth-feature">
+        <div class="fi">🛡️</div>
+        <div>
+          <div class="ft">登录鉴权</div>
+          <div class="fd">未登录无法访问记账业务页面</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧注册表单 -->
+    <section class="auth-card">
+      <h2>注册新账号</h2>
+      <p class="sub">只需用户名和密码，10 秒完成</p>
+
+      <form id="regForm" novalidate>
+        <div class="form-row">
+          <label for="username">用户名<span class="req">*</span></label>
+          <div class="input-icon">
+            <span class="ico">👤</span>
+            <input class="input" type="text" id="username" placeholder="3~20 个字符" autocomplete="username">
+          </div>
+          <div class="tip-error" id="errUsername"></div>
+        </div>
+
+        <div class="form-row">
+          <label for="password">密码<span class="req">*</span></label>
+          <div class="input-icon">
+            <span class="ico">🔒</span>
+            <input class="input" type="password" id="password" placeholder="不少于 6 位" autocomplete="new-password">
+            <button type="button" class="toggle-pwd" data-target="password">显示</button>
+          </div>
+          <!-- 密码强度提示 -->
+          <div class="pwd-strength" id="strength" data-level="0">
+            <div class="bars"><i></i><i></i><i></i></div>
+            <span class="txt">密码强度</span>
+          </div>
+          <div class="tip-error" id="errPassword"></div>
+        </div>
+
+        <div class="form-row">
+          <label for="password2">确认密码<span class="req">*</span></label>
+          <div class="input-icon">
+            <span class="ico">🔒</span>
+            <input class="input" type="password" id="password2" placeholder="请再次输入密码" autocomplete="new-password">
+            <button type="button" class="toggle-pwd" data-target="password2">显示</button>
+          </div>
+          <div class="tip-error" id="errPassword2"></div>
+        </div>
+
+        <div class="auth-foot">
+          <label><input type="checkbox" id="agree" checked> 我已阅读并同意《用户协议》</label>
+        </div>
+
+        <button class="btn btn-primary btn-block" type="submit" id="regBtn">注 册</button>
+      </form>
+
+      <div class="auth-switch">已有账号？<a href="login.html">返回登录</a></div>
+    </section>
+  </main>
+
+<script>
+/* =============== 注册页逻辑 =============== */
+const regForm = document.querySelector('#regForm');
+const elUser = document.querySelector('#username');
+const elPwd = document.querySelector('#password');
+const elPwd2 = document.querySelector('#password2');
+const regBtn = document.querySelector('#regBtn');
+
+/* 密码显示 / 隐藏 */
+document.querySelectorAll('.toggle-pwd').forEach(btn => {
+  btn.addEventListener('click', function () {
+    const input = document.querySelector('#' + this.dataset.target);
+    const isPwd = input.type === 'password';
+    input.type = isPwd ? 'text' : 'password';
+    this.textContent = isPwd ? '隐藏' : '显示';
+  });
+});
+
+function setError(field, msg) {
+  const map = {
+    username: ['#username', '#errUsername'],
+    password: ['#password', '#errPassword'],
+    password2: ['#password2', '#errPassword2']
+  };
+  const [inputSel, tipSel] = map[field];
+  document.querySelector(inputSel).classList.toggle('error', !!msg);
+  document.querySelector(tipSel).innerText = msg;
+}
+
+['username', 'password', 'password2'].forEach(f =>
+  document.querySelector('#' + f).addEventListener('input', () => setError(f, ''))
+);
+
+/* ---------- 密码强度实时计算（JS 交互效果） ---------- */
+elPwd.addEventListener('input', function () {
+  const v = this.value;
+  let level = 0;
+  if (v.length >= 6) {
+    level = 1;
+    // 同时包含字母和数字 → 2 级；再加上特殊字符或长度 ≥ 10 → 3 级
+    if (/[a-zA-Z]/.test(v) && /\d/.test(v)) level = 2;
+    if (level === 2 && (/[^a-zA-Z0-9]/.test(v) || v.length >= 10)) level = 3;
+  }
+  const box = document.querySelector('#strength');
+  box.dataset.level = level;
+  box.querySelector('.txt').innerText = ['密码强度', '弱', '中', '强'][level];
+});
+
+/* ---------- 表单校验 ---------- */
+function validate() {
+  let pass = true;
+  const username = elUser.value.trim();
+  const password = elPwd.value.trim();
+  const password2 = elPwd2.value.trim();
+
+  // 用户名：非空 + 长度 + 字符类型
+  if (!username) {
+    setError('username', '请输入用户名'); pass = false;
+  } else if (username.length < 3 || username.length > 20) {
+    setError('username', '用户名需为 3~20 个字符'); pass = false;
+  } else if (!/^[\u4e00-\u9fa5a-zA-Z0-9_]+$/.test(username)) {
+    setError('username', '用户名只能包含中文、字母、数字和下划线'); pass = false;
+  }
+
+  // 密码：非空 + 长度
+  if (!password) {
+    setError('password', '请输入密码'); pass = false;
+  } else if (password.length < 6) {
+    setError('password', '密码长度不能少于 6 位'); pass = false;
+  }
+
+  // 确认密码：一致
+  if (!password2) {
+    setError('password2', '请再次输入密码'); pass = false;
+  } else if (password !== password2) {
+    setError('password2', '两次输入的密码不一致'); pass = false;
+  }
+
+  if (!document.querySelector('#agree').checked) {
+    toast('请先勾选同意用户协议', 'warning'); pass = false;
+  }
+
+  return pass;
+}
+
+/* ---------- 提交注册 ---------- */
+regForm.addEventListener('submit', async function (e) {
+  e.preventDefault();
+  if (!validate()) {
+    toast('请检查表单填写是否正确', 'warning');
+    return;
+  }
+
+  regBtn.disabled = true;
+  regBtn.innerText = '注册中…';
+
+  try {
+    const res = await request('/user/register', 'post', {
+      username: elUser.value.trim(),
+      password: elPwd.value.trim()
+    });
+
+    if (res.code === 200) {
+      toast('注册成功，正在跳转登录页…', 'success', 1500);
+      // 注册成功后把用户名带到登录页，省去重复输入
+      localStorage.setItem('bill_remember_user', elUser.value.trim());
+      setTimeout(() => location.replace('login.html'), 900);
+    } else {
+      toast(res.msg, 'error');
+      setError('username', res.msg);
+      regBtn.disabled = false;
+      regBtn.innerText = '注 册';
+    }
+  } catch (err) {
+    regBtn.disabled = false;
+    regBtn.innerText = '注 册';
+  }
+});
+</script>
+</body>
+</html>
